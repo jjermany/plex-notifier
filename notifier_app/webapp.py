@@ -17,6 +17,7 @@ from flask_wtf.csrf import validate_csrf
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 from wtforms.validators import ValidationError
 from .config import db, Settings, UserPreferences, Notification, ShowIdentity
+from .credentials import protect_stored_credentials
 from .utils import normalize_email, normalize_show_identity
 from .forms import SettingsForm, TestEmailForm, ManualCheckForm, LoginForm
 from .constants import (
@@ -358,6 +359,8 @@ def create_app():
                 if 'tracearr_api_key' not in existing_cols:
                     conn.execute(text('ALTER TABLE settings ADD COLUMN tracearr_api_key VARCHAR'))
                     app.logger.info("Added tracearr_api_key column to settings table")
+            protect_stored_credentials(db.engine)
+
         # Migrate user_preferences table to add unique constraint if it doesn't exist
         if 'user_preferences' in inspector.get_table_names():
             try:
