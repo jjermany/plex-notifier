@@ -39,15 +39,18 @@ Built with Docker, designed for Unraid, and powered by Tautulli or Tracearr.
 
 ### Docker CLI
 ```bash
+# Run this once and keep the result: you need the same key every time.
+openssl rand -hex 32
+
 docker run -d \
   --name plex-notifier \
   --net=host \
   -v /mnt/cache/appdata/plex-notifier:/app/instance \
   -e TZ=America/Chicago \
-  -e SECRET_KEY=$(openssl rand -hex 32) \
+  -e SECRET_KEY=paste-the-key-from-above \
   -e WEBUI_USER=admin \
   -e WEBUI_PASS=changeme \
-  jjermany/plex-notifier:beta
+  ghcr.io/jjermany/plex-notifier:latest
 ```
 
 > Replace the env values as needed. The container runs on port **5000**.
@@ -57,12 +60,8 @@ docker run -d \
 ### Unraid Setup
 
 1. Go to the **Apps** tab (Community Applications).
-2. Add this template repo:
-   ```
-   https://github.com/jjermany/unraid-templates
-   ```
-3. Install the **Plex Notifier (Beta)** template.
-4. Configure your settings in the WebUI (`http://[Unraid IP]:5000`).
+2. Search for **plex-notifier** and install it.
+3. Configure your settings in the WebUI (`http://[Unraid IP]:5000`).
 
 ---
 
@@ -78,6 +77,21 @@ WEBUI_PASS=yourpassword
 
 When set, the Web UI redirects to a login page at `/login`, and a session cookie is used after successful sign-in.
 The `WEBUI_USER` and `WEBUI_PASS` values are the exact credentials users must enter on the login form.
+
+---
+
+## 🔑 Saved Credentials
+
+Your Plex token, Tautulli and Tracearr API keys, and email password are encrypted in the
+database with a key made from `SECRET_KEY`. Credentials saved by an older version are
+encrypted the first time this version starts.
+
+- **Keep `SECRET_KEY` the same.** If it changes, those four settings show as blank. Set the
+  old value back, or enter them again in Settings.
+- Going back to an older version means entering them again too, because it can't read the
+  encrypted values.
+- Anyone who has both the database and `SECRET_KEY` can read them, so don't share the two
+  together.
 
 ---
 
